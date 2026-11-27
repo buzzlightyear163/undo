@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { ago, sol } from "../lib/format";
 import { STANDARD_CURVE, UNDO, UNDO_CURVE, undoCeiling, undoQuote } from "../../shared/curve";
 import type { Board, Coin } from "../lib/api";
 import { CoinCard, CoinMc, Empty, pct, worstUndo } from "../components/U";
 import { Tabs, sortFor, useBoard, type TabId } from "./Explore";
+
+const HeroScene = lazy(() => import("../visuals/HeroScene"));
 
 export default function Home() {
   const { board } = useBoard();
@@ -16,6 +18,9 @@ export default function Home() {
       <section className="u-hero">
         <div className="u-hero-media" aria-hidden="true">
           <img src="/hero.jpg" alt="" />
+          <Suspense fallback={null}>
+            <HeroScene className="u-hero-canvas" />
+          </Suspense>
         </div>
         <div className="u-hero-shade" aria-hidden="true" />
         <div className="u-hero-in">
