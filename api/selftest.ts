@@ -6,6 +6,8 @@ import { activePlatform, connection, getConfigInfo, handle } from "./_lib/solana
 import { buildLaunch, MAX_DEV_BUY_SOL } from "./build-launch";
 import { RULE_CONSTRAINTS, buildSetupTx } from "./setup";
 import { buildTrade } from "./trade";
+import { poolIdFor } from "./_lib/coins";
+import { parseTrade } from "./_lib/activity";
 
 const pct = (v: number, d = 2) => `${(v * 100).toFixed(d)}%`;
 
@@ -46,6 +48,23 @@ export default handle(async (req, res) => {
           }
         }
       } catch {}
+      // Fallback: a recent buyer on the curve who still holds the coin.
+      if (!holder) {
+        try {
+          const sigs = await conn.getSignaturesForAddress(poolIdFor(mint), { limit: 25 });
+          for (const sg of sigs) {
+            if (sg.err) continue;
+            const tx = await conn.getParsedTransaction(sg.signature, { maxSupportedTransactionVersion: 0 });
+            const t = parseTrade(tx, mint, sg.signature);
+            if (!t || t.side !== "buy") continue;
+            const bal = await conn.getParsedTokenAccountsByOwner(new PublicKey(t.wallet), { mint: new PublicKey(mint) });
+            if (bal.value.some((a) => Number((a.account.data as any).parsed?.info?.tokenAmount?.amount || 0) > 0)) {
+              holder = t.wallet;
+              break;
+            }
+          }
+        } catch {}
+      }
     }
     const out: any = { mint, buyer: owner, undoWallet: holder ?? owner };
     try {
