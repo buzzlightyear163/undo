@@ -29,8 +29,25 @@ export default handle(async (req, res) => {
 
   if (req.query.mint) {
     const mint = String(req.query.mint);
-    const owner = String(req.query.owner || "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9");
-    const out: any = { mint, owner };
+    let owner = String(req.query.owner || "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9");
+    // With no owner given, undo is simulated for the biggest holder that is a normal wallet (not the pool).
+    let holder: string | null = null;
+    if (!req.query.owner) {
+      try {
+        const largest = await conn.getTokenLargestAccounts(new PublicKey(mint));
+        const infos = await conn.getMultipleParsedAccounts(largest.value.slice(0, 8).map((a) => a.address));
+        for (const acc of infos.value) {
+          const o = (acc?.data as any)?.parsed?.info?.owner;
+          if (!o) continue;
+          const ownerAcc = await conn.getAccountInfo(new PublicKey(o));
+          if (ownerAcc && ownerAcc.owner.toBase58() === "11111111111111111111111111111111") {
+            holder = o;
+            break;
+          }
+        }
+      } catch {}
+    }
+    const out: any = { mint, buyer: owner, undoWallet: holder ?? owner };
     try {
       const b = await buildTrade({ owner, mint, side: "buy", sol: 0.5 });
       out.buy = { quoteTokens: b.outTokens, ...(await sim(b.tx)) };
@@ -38,7 +55,7 @@ export default handle(async (req, res) => {
       out.buy = { buildError: String(e?.message || e) };
     }
     try {
-      const s = await buildTrade({ owner, mint, side: "sell", all: true });
+      const s = await buildTrade({ owner: holder ?? owner, mint, side: "sell", all: true });
       out.undo = { tokens: s.inTokens, quoteSol: s.outSol, ...(await sim(s.tx)) };
     } catch (e: any) {
       out.undo = { buildError: String(e?.message || e) };
