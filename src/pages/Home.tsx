@@ -82,7 +82,7 @@ export default function Home() {
         <article className="u-card">
           <span className="u-card-n">02</span>
           <h3>No rush to be early.</h3>
-          <p>Buying at 90% costs {pct(UNDO.run - 1, 0)} more than buying at 1%. Wait until a coin looks like it will bond, then get in.</p>
+          <p>Buying at 90% costs under {pct(UNDO.run - 1, 0)} more than buying at 1%. Wait until a coin looks like it will bond, then get in.</p>
         </article>
         <article className="u-card">
           <span className="u-card-n">03</span>

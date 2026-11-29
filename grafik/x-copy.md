@@ -24,6 +24,36 @@ A launchpad where any buy can be undone until bonding.
 ```
 Webbplats: domänen (fylls i vid launch) · Plats: Until bonding
 
+## Före launch (ingen länk, ingen domän, ingen CA; fyll i [tid])
+1. Undo-knappen (534) · bild: grafik/x/pre1-undo-button.png
+```text
+Every app you use has an undo button.
+
+The trenches never had one. You buy, the coin never bonds, and that's the bag.
+
+UNDO gives every buy an undo, for the part that hurts most: before bonding.
+
+Every coin launched on UNDO starts on a near-flat curve on Raydium LaunchLab. Until it bonds, you can sell back to the curve for about what you paid. The fee is charged in and out, and that's what an undo costs.
+
+After bonding, a coin trades like any other. No undo there, and we won't pretend otherwise.
+
+UNDO goes live [tid].
+```
+2. En procent (517) · bild: grafik/x/pre2-one-percent.png
+```text
+The first buyer and the last buyer before bonding pay within 1% of each other.
+
+That one number changes how you trade a launch.
+
+→ No rush. Buying at 90% costs under 1% more than buying at 1%. Wait until a coin looks like it will bond.
+→ Nothing to snipe. Being first buys you nothing.
+→ A ceiling on the loss. Before bonding, the most a buy can lose is about 3%: the fee in, the fee out, and a 1% curve.
+
+The creator buys on the same curve at the same price, capped at 5% of supply.
+
+$UNDO. Live [tid].
+```
+
 ## Launch-inlägg (1604)
 ```text
 You bought at 90%. Everyone else sold first.
@@ -68,7 +98,7 @@ This is the only $UNDO CA.
 ```
 
 ## Efter launch
-1. Första timmarna (225):
+1. Första timmarna · bild: grafik/x/post1-numbers.png (225):
 ```text
 Undo any buy until bonding.
 
@@ -77,7 +107,8 @@ UNDO launches every coin on a near-flat curve. Sell back for about what you paid
 CA: [CA]
 [länk]
 ```
-2. Dag 1–2, undo-kostnaden (539):
+2. Dag 1–2, undo-kostnaden · bild: grafik/x/post2-undo-box.png
+ (539):
 ```text
 Every coin page on UNDO opens with one number: what undoing your buy costs right now.
 
@@ -91,13 +122,13 @@ Works until the coin bonds. The fee is always charged.
 
 Try it on any coin: [länk]
 ```
-3. Dag 2–3, milstolpe + narrativ (429):
+3. Dag 2–3, milstolpe + narrativ · bild: grafik/x/post3-curves.png (435):
 ```text
 [X] coins launched. [X] undos. [X] SOL sold back to the curve before bonding.
 
 Flat curves got pitched as fair. True, but that's the smaller half.
 
-The bigger half is what a flat curve does for the buyer. If the price barely moves, it can't take much from you. Buy at 90% or at 1%, the difference is 1%. A launch that dies costs you about 3%, not the bag.
+The bigger half is what a flat curve does for the buyer. If the price barely moves, it can't take much from you. Buy at 90% or at 1%, the difference is under 1%. A launch that dies costs you about 3%, not the bag.
 
 That's the product. Undo any buy until bonding.
 

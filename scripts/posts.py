@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).parent))
 import logo  # noqa: E402
 
-root = Path(sys.argv[1])
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/undo")
 dist, out = root / "dist", root / "grafik" / "x"
 out.mkdir(parents=True, exist_ok=True)
 (dist / "x").mkdir(exist_ok=True)
@@ -42,6 +42,9 @@ def worst(c, fill, sol):
     k = c["vA"] * c["vB"]
     back = (k / (c["vA"] - t) - c["vB"]) * (1 - FEE)
     return 1 - back / sol
+
+def ratio_fn(c, f):
+    return (c["vA"] / (c["vA"] - f * c["sold"])) ** 2
 
 ex_tokens = buy_tokens(U, 0.62, 1.0)
 back_now = (1 - FEE) ** 2
@@ -159,26 +162,31 @@ svg.c text{{font-family:'GM'}} .ax{{fill:#6f685f;font-size:15px}} .lb{{font-size
 <div class="foot fine">Constant-product curves as LaunchLab runs them. Losses include a 1% fee in and out.</div>
 </body></html>"""
 
-srv = subprocess.Popen(["python3", "-m", "http.server", "4323", "-d", str(dist)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-time.sleep(1)
-HIDE = ".u-hdr,.u-hero-in,.u-hero-shade,.u-hero-media img,main>section:not(.u-hero),footer{display:none!important}.u-hero{height:100vh!important;min-height:0!important}.u-hero-canvas{animation:none!important}"
-try:
-    with sync_playwright() as p:
-        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-        pg = b.new_page(viewport={"width": W, "height": H})
-        # background for post 1: the rewind, drops flying back in
-        pg.goto("http://127.0.0.1:4323/?freeze=5.0", wait_until="networkidle")
-        pg.wait_for_selector("canvas[data-ready]")
-        pg.add_style_tag(content=HIDE)
-        pg.evaluate("dispatchEvent(new Event('resize'))")
-        pg.wait_for_timeout(900)
-        pg.screenshot(path=str(dist / "x" / "bg-rewind.png"))
-        for name, html in [("post1-numbers", post1("bg-rewind.png")), ("post2-undo-box", post2()), ("post3-curves", post3())]:
-            (dist / "x" / f"{name}.html").write_text(html)
-            pg.goto(f"http://127.0.0.1:4323/x/{name}.html", wait_until="networkidle")
-            pg.wait_for_timeout(400)
-            pg.screenshot(path=str(out / f"{name}.png"))
-        b.close()
-finally:
-    srv.send_signal(signal.SIGTERM)
-print("posts written:", sorted(x.name for x in out.iterdir()))
+def main():
+    srv = subprocess.Popen(["python3", "-m", "http.server", "4323", "-d", str(dist)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    HIDE = ".u-hdr,.u-hero-in,.u-hero-shade,.u-hero-media img,main>section:not(.u-hero),footer{display:none!important}.u-hero{height:100vh!important;min-height:0!important}.u-hero-canvas{animation:none!important}"
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+            pg = b.new_page(viewport={"width": W, "height": H})
+            # background for post 1: the rewind, drops flying back in
+            pg.goto("http://127.0.0.1:4323/?freeze=5.0", wait_until="networkidle")
+            pg.wait_for_selector("canvas[data-ready]")
+            pg.add_style_tag(content=HIDE)
+            pg.evaluate("dispatchEvent(new Event('resize'))")
+            pg.wait_for_timeout(900)
+            pg.screenshot(path=str(dist / "x" / "bg-rewind.png"))
+            for name, html in [("post1-numbers", post1("bg-rewind.png")), ("post2-undo-box", post2()), ("post3-curves", post3())]:
+                (dist / "x" / f"{name}.html").write_text(html)
+                pg.goto(f"http://127.0.0.1:4323/x/{name}.html", wait_until="networkidle")
+                pg.wait_for_timeout(400)
+                pg.screenshot(path=str(out / f"{name}.png"))
+            b.close()
+    finally:
+        srv.send_signal(signal.SIGTERM)
+    print("posts written:", sorted(x.name for x in out.iterdir()))
+
+
+if __name__ == "__main__":
+    main()
