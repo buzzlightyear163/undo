@@ -120,6 +120,9 @@ export default function CoinPage() {
         {!c.isUndo && !isToken && (
           <div className="u-notice warn">This coin is on LaunchLab but was not launched on the UNDO curve, so undo does not apply to it.</div>
         )}
+        {!c.isUndo && isToken && (
+          <div className="u-notice">$UNDO itself trades on a standard LaunchLab curve. Undo applies to the coins launched on UNDO.</div>
+        )}
 
         <div className="u-coin-grid">
           <div className="u-coin-main">
@@ -173,7 +176,7 @@ export default function CoinPage() {
           </div>
 
           <aside className="u-coin-side">
-            {c.isUndo || isToken ? (
+            {c.isUndo ? (
               open ? (
                 <TradeBox c={c} mine={data?.mine ?? null} />
               ) : (
