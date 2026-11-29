@@ -2,7 +2,7 @@ import { Keypair, PublicKey } from "@solana/web3.js";
 import BN from "bn.js";
 import { Curve, LaunchConstantProductCurve, checkLaunchAgainstCurveRule } from "@raydium-io/raydium-sdk-v2";
 import { RULE, STANDARD_CURVE, UNDO, UNDO_CURVE, isUndoCurve, undoCeiling, undoQuote } from "../shared/curve";
-import { activePlatform, connection, getConfigInfo, handle } from "./_lib/solana";
+import { PUBLIC_RPC, activePlatform, connection, getConfigInfo, handle, launchApi } from "./_lib/solana";
 import { buildLaunch, MAX_DEV_BUY_SOL } from "./build-launch";
 import { RULE_CONSTRAINTS, buildSetupTx } from "./setup";
 import { buildTrade } from "./trade";
@@ -30,7 +30,14 @@ export default handle(async (req, res) => {
   }
 
   if (req.query.mint) {
-    const mint = String(req.query.mint);
+    let mint = String(req.query.mint);
+    // mint=auto: the LaunchLab coin on a curve with the most recent trade, so there are real holders to undo for.
+    if (mint === "auto") {
+      const d = await launchApi<{ rows: any[] }>(`/get/list?sort=lastTrade&size=30&mintType=default&includeNsfw=true`);
+      const pick = (d.rows || []).find((r: any) => r.status === 0 || r.finishingRate < 100) || d.rows?.[0];
+      if (!pick) return { error: "no live LaunchLab coin found" };
+      mint = pick.mint;
+    }
     let owner = String(req.query.owner || "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9");
     // With no owner given, undo is simulated for the biggest holder that is a normal wallet (not the pool).
     let holder: string | null = null;
@@ -66,7 +73,7 @@ export default handle(async (req, res) => {
         } catch {}
       }
     }
-    const out: any = { mint, buyer: owner, undoWallet: holder ?? owner };
+    const out: any = { rpc: PUBLIC_RPC ? "public" : "own", mint, buyer: owner, undoWallet: holder ?? owner };
     try {
       const b = await buildTrade({ owner, mint, side: "buy", sol: 0.5 });
       out.buy = { quoteTokens: b.outTokens, ...(await sim(b.tx)) };
