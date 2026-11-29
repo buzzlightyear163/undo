@@ -23,7 +23,10 @@ function resolveRpc(raw: string | undefined): string | null {
   if (/^[A-Za-z0-9-]{20,}$/.test(key)) return `https://mainnet.helius-rpc.com/?api-key=${key}`;
   return null;
 }
-const RESOLVED_RPC = resolveRpc(process.env.RPC_URL);
+// RPC_URL is the name the setup guide uses; a key saved under another obvious name works too.
+const RESOLVED_RPC = resolveRpc(
+  process.env.RPC_URL || process.env.HELIUS_RPC || process.env.HELIUS_API_KEY || process.env.HELIUS || process.env.Undo || process.env.UNDO,
+);
 export const RPC_URL = RESOLVED_RPC || "https://api.mainnet-beta.solana.com";
 // The free public RPC throttles heavy calls, so scans read less from it.
 export const PUBLIC_RPC = !RESOLVED_RPC;
