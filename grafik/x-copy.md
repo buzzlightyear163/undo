@@ -92,7 +92,7 @@ No refunds. The fee is always charged. Undo any buy until bonding.
 ```
 Svar 1 – CA (76):
 ```text
-CA: [CA]
+CA: 5qt9YPBK8ZjgougCAvd581buBJk8P5dXxF7cfo7PyydN
 
 This is the only $UNDO CA.
 ```
@@ -113,7 +113,7 @@ Undo any buy until bonding.
 
 UNDO launches every coin on a near-flat curve. Sell back for about what you paid, minus the fee, any time before it bonds.
 
-CA: [CA]
+CA: 5qt9YPBK8ZjgougCAvd581buBJk8P5dXxF7cfo7PyydN
 undolaunchpad.fun
 ```
 2. Dag 1–2, undo-kostnaden · bild: grafik/x/post2-undo-box.png
