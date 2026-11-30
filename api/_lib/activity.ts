@@ -30,7 +30,7 @@ export type Activity = {
 
 type Sig = { signature: string; blockTime: number | null; err: unknown };
 
-const VERSION = 2; // bump to re-read every coin's trades from scratch
+const VERSION = 3; // bump to re-read every coin's trades from scratch
 const WSOL = "So11111111111111111111111111111111111111112";
 const TRADE_LOG = /Program log: Instruction: (Buy|Sell)Exact(In|Out)/;
 const KEEP_TRADES = 60;
@@ -51,17 +51,17 @@ export function parseTrade(tx: any, mint: string, sig: string): Trade | null {
   for (const b of tx.meta?.postTokenBalances || []) if (b.mint === mint && b.owner === wallet) tokens += Number(b.uiTokenAmount?.uiAmount || 0);
   for (const b of tx.meta?.preTokenBalances || []) if (b.mint === mint && b.owner === wallet) tokens -= Number(b.uiTokenAmount?.uiAmount || 0);
   const side = hit[1] === "Buy" ? "buy" : "sell";
-  // What moved in the curve's SOL vault: what the trade paid or returned. Account rent (a launch
-  // creates the mint, pool and vaults; a first buy opens a token account) never touches the vault.
+  // Net SOL that moved into (buy) or out of (sell) the curve's vault and fee vaults: what the trade
+  // paid or returned, fees included. Account rent (a launch creates the mint, pool and vaults; a
+  // first buy opens a token account) is plain lamports and never shows up here.
   const before = new Map<number, number>();
   for (const b of tx.meta?.preTokenBalances || []) if (b.mint === WSOL && b.owner !== wallet) before.set(b.accountIndex, Number(b.uiTokenAmount?.amount || 0));
-  let vault = 0;
+  let net = 0;
   for (const b of tx.meta?.postTokenBalances || []) {
     if (b.mint !== WSOL || b.owner === wallet) continue;
-    const d = Number(b.uiTokenAmount?.amount || 0) - (before.get(b.accountIndex) || 0);
-    if (Math.abs(d) > Math.abs(vault)) vault = d;
+    net += Number(b.uiTokenAmount?.amount || 0) - (before.get(b.accountIndex) || 0);
   }
-  let sol = Math.abs(vault) / 1e9;
+  let sol = Math.abs(net) / 1e9;
   if (!sol) {
     const pre = Number(tx.meta?.preBalances?.[0] || 0);
     const post = Number(tx.meta?.postBalances?.[0] || 0);
