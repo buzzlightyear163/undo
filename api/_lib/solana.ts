@@ -34,7 +34,7 @@ export const RAYDIUM_PLATFORM = new PublicKey("4Bu96XjU84XjPDSpveTVf6LYGCkfW5FK7
 export const SOL_CONFIG = new PublicKey("6s1xP3hpbAfFoNtUNF8mfHsjr2Bd97JxFJRWLbL6aHuX");
 export const CPMM_CONFIG = new PublicKey("D4FPEruKEHrG5TenZ2mpDGEfu1iUvTiqBxvpU8HLBvC2");
 export const LAUNCH_API = "https://launch-mint-v1.raydium.io";
-export const SITE_URL = process.env.SITE_URL || "https://undo.fun";
+export const SITE_URL = process.env.SITE_URL || "https://www.undolaunchpad.fun";
 
 let _conn: Connection | null = null;
 export function connection() {

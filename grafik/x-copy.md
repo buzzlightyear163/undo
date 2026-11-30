@@ -3,8 +3,8 @@
 ## Namn, handle, domän
 - Nuvarande: UNDO ($UNDO) – Undo any buy until bonding.
 - Alternativ: CEILING ($CEILING) – Your loss has a ceiling. · REWIND ($REWIND) – Every buy has a rewind. · UNBUY ($UNBUY) – Unbuy anything until bonding.
-- Domäner: undopad.fun · useundo.app · undo.so · launchundo.fun · undobuy.fun
-- Handles: @undopad · @useundo · @undolaunch · @undoonsol
+- Domän: undolaunchpad.fun (vald)
+- X: @UndoLaunchPad (valt)
 - Visningsnamn: UNDO
 
 ## Kärnmening (postas inte)
@@ -22,7 +22,7 @@ A launchpad where any buy can be undone until bonding.
 · undo button + live undo cost
 · fees buy back and burn
 ```
-Webbplats: domänen (fylls i vid launch) · Plats: Until bonding
+Webbplats: undolaunchpad.fun · Plats: Until bonding
 
 ## Före launch (ingen länk, ingen domän, ingen CA; fyll i [tid])
 1. Undo-knappen (534) · bild: grafik/x/pre1-undo-button.png
@@ -63,7 +63,7 @@ On UNDO: -2.9%.
 
 UNDO is live. A launchpad where every coin starts on a near-flat curve, so you can undo any buy until it bonds.
 
-[länk]
+undolaunchpad.fun
 
 Why it exists:
 Every launch makes you guess early. Buy late, and a coin that never bonds takes most of the bag. So everyone rushes, and the first block goes to snipers.
@@ -105,7 +105,7 @@ Undo any buy until bonding.
 UNDO launches every coin on a near-flat curve. Sell back for about what you paid, minus the fee, any time before it bonds.
 
 CA: [CA]
-[länk]
+undolaunchpad.fun
 ```
 2. Dag 1–2, undo-kostnaden · bild: grafik/x/post2-undo-box.png
  (539):
@@ -120,7 +120,7 @@ Then one button. Undo quotes the SOL from the live pool, shows the minimum you'l
 
 Works until the coin bonds. The fee is always charged.
 
-Try it on any coin: [länk]
+Try it on any coin: undolaunchpad.fun
 ```
 3. Dag 2–3, milstolpe + narrativ · bild: grafik/x/post3-curves.png (435):
 ```text
@@ -132,5 +132,5 @@ The bigger half is what a flat curve does for the buyer. If the price barely mov
 
 That's the product. Undo any buy until bonding.
 
-[länk]
+undolaunchpad.fun
 ```

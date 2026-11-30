@@ -5,7 +5,7 @@ import { Wordmark } from "./Mark";
 import { useSite } from "../lib/site";
 import { short } from "../lib/format";
 
-const X_FALLBACK = "https://x.com/";
+const X_FALLBACK = "https://x.com/UndoLaunchPad";
 
 export function XIcon({ size = 15 }: { size?: number }) {
   return (
