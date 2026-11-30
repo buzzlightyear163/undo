@@ -96,6 +96,15 @@ CA: [CA]
 
 This is the only $UNDO CA.
 ```
+Svar 2 – Bevis (Level, första coinen på UNDO):
+```text
+Proof, on chain. The first coin on UNDO: bought 0.5 SOL of $LEVEL, then undid it.
+
+Buy: https://solscan.io/tx/7MsMoF7YRmq8m7BfB1SDtXLSnUxc5TXUybeVG77cZE6h7seXoqKw9oosANjU72LQJK7mpS4Xg4yhctQW39ZFzNJ
+Undo: https://solscan.io/tx/2ciee2cUa5YmqKWE1w6pepcems6uTtMxwWvuw9bhSEkfxn2mUam6dAnLYCVyNbwAtXwDAMEjTtZ9wqq3NCqJiBNn
+
+0.5 SOL in, 0.49 SOL back. An instant undo costs the 1% fee both ways. Worst case before bonding is about 3%.
+```
 
 ## Efter launch
 1. Första timmarna · bild: grafik/x/post1-numbers.png (225):
