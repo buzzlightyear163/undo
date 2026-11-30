@@ -47,7 +47,12 @@ export async function listJson<T>(prefix: string, limit = 500): Promise<T[]> {
   const out: T[] = [];
   let cursor: string | undefined;
   do {
-    const page = await list({ prefix, cursor, limit: 1000 });
+    let page: Awaited<ReturnType<typeof list>>;
+    try {
+      page = await list({ prefix, cursor, limit: 1000 });
+    } catch {
+      return out; // storage down: callers fall back to the chain and Raydium's API
+    }
     const jsons = await Promise.all(
       page.blobs.map(async (b) => {
         try {
