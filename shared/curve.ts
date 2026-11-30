@@ -155,4 +155,4 @@ export function undoCeiling(c: Curve = UNDO_CURVE, feeRate = UNDO.feeRate) {
 
 // The first coin launched on UNDO's own platform, kept on the site as proof that the curve works.
 // Set after the first launch. It is not the $UNDO token, which is set with TOKEN_CA.
-export const PROOF_LAUNCH = "";
+export const PROOF_LAUNCH = "2U1yrKZxevx7ra3whDrpP6fWUJUtfYkfdhPdRrqe8MK9"; // Level ($LEVEL), first launch on UNDO

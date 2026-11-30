@@ -9,11 +9,12 @@ export type Trade = {
   at: number | null; // unix s
   wallet: string;
   side: "buy" | "sell";
-  sol: number; // SOL in (buy) or out (sell), fees included as the wallet saw them
+  sol: number; // SOL into (buy) or out of (sell) the curve's vault, trade fees included; no rent or network fee
   tokens: number;
 };
 
 export type Activity = {
+  v?: number;
   mint: string;
   at: number; // ms, last refresh
   newest: string | null; // newest signature read
@@ -29,6 +30,8 @@ export type Activity = {
 
 type Sig = { signature: string; blockTime: number | null; err: unknown };
 
+const VERSION = 2; // bump to re-read every coin's trades from scratch
+const WSOL = "So11111111111111111111111111111111111111112";
 const TRADE_LOG = /Program log: Instruction: (Buy|Sell)Exact(In|Out)/;
 const KEEP_TRADES = 60;
 
@@ -47,16 +50,28 @@ export function parseTrade(tx: any, mint: string, sig: string): Trade | null {
   let tokens = 0;
   for (const b of tx.meta?.postTokenBalances || []) if (b.mint === mint && b.owner === wallet) tokens += Number(b.uiTokenAmount?.uiAmount || 0);
   for (const b of tx.meta?.preTokenBalances || []) if (b.mint === mint && b.owner === wallet) tokens -= Number(b.uiTokenAmount?.uiAmount || 0);
-  const pre = Number(tx.meta?.preBalances?.[0] || 0);
-  const post = Number(tx.meta?.postBalances?.[0] || 0);
-  const fee = Number(tx.meta?.fee || 0);
-  const solDelta = (post - pre + fee) / 1e9; // without the network fee
   const side = hit[1] === "Buy" ? "buy" : "sell";
-  return { sig, at: tx.blockTime ?? null, wallet, side, sol: Math.abs(solDelta), tokens: Math.abs(tokens) };
+  // What moved in the curve's SOL vault: what the trade paid or returned. Account rent (a launch
+  // creates the mint, pool and vaults; a first buy opens a token account) never touches the vault.
+  const before = new Map<number, number>();
+  for (const b of tx.meta?.preTokenBalances || []) if (b.mint === WSOL && b.owner !== wallet) before.set(b.accountIndex, Number(b.uiTokenAmount?.amount || 0));
+  let vault = 0;
+  for (const b of tx.meta?.postTokenBalances || []) {
+    if (b.mint !== WSOL || b.owner === wallet) continue;
+    const d = Number(b.uiTokenAmount?.amount || 0) - (before.get(b.accountIndex) || 0);
+    if (Math.abs(d) > Math.abs(vault)) vault = d;
+  }
+  let sol = Math.abs(vault) / 1e9;
+  if (!sol) {
+    const pre = Number(tx.meta?.preBalances?.[0] || 0);
+    const post = Number(tx.meta?.postBalances?.[0] || 0);
+    sol = Math.abs(post - pre + Number(tx.meta?.fee || 0)) / 1e9; // fallback: the wallet's own change
+  }
+  return { sig, at: tx.blockTime ?? null, wallet, side, sol, tokens: Math.abs(tokens) };
 }
 
 function empty(mint: string): Activity {
-  return { mint, at: 0, newest: null, buys: 0, sells: 0, boughtSol: 0, soldSol: 0, wallets: 0, undoers: 0, trades: [], perWallet: {} };
+  return { v: VERSION, mint, at: 0, newest: null, buys: 0, sells: 0, boughtSol: 0, soldSol: 0, wallets: 0, undoers: 0, trades: [], perWallet: {} };
 }
 
 export async function readActivity(mint: string) {
@@ -65,7 +80,8 @@ export async function readActivity(mint: string) {
 
 // Reads trades newer than the last refresh and folds them in. Capped per call so a busy coin catches up over a few refreshes.
 export async function refreshActivity(mint: string, poolId: string, opts: { maxTx?: number } = {}): Promise<Activity> {
-  const prev = (await readActivity(mint)) ?? empty(mint);
+  const read = await readActivity(mint);
+  const prev = read && read.v === VERSION ? read : empty(mint);
   const [sigs] = await rpcBatch<Sig[]>([
     { method: "getSignaturesForAddress", params: [poolId, { limit: 1000, ...(prev.newest ? { until: prev.newest } : {}) }] },
   ]);
